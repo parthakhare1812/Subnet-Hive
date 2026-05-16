@@ -1,0 +1,28 @@
+I built something I'm calling The Subnet Hive — a distributed multi-agent AI system where nodes don't share memory or make function calls to each other.
+
+They communicate exclusively over raw TCP/IP sockets using a custom binary packet protocol.
+
+Here's what's actually happening under the hood:
+
+→ A query hits the Router (port 5000) and gets forwarded to Alpha
+→ Alpha calls Groq's LLM API to decompose it into sub-problems
+→ Each sub-problem is packetized and routed to Beta over TCP
+→ Beta elaborates every sub-problem independently with trade-off analysis
+→ Alpha collects all responses, bundles them, and forwards to Gamma
+→ Gamma synthesizes everything into one cohesive answer
+→ The final packet travels back to the client
+
+The entire pipeline runs on local ports. No HTTP. No shared state. No function calls across nodes. Just raw sockets and structured binary frames with a 4-byte magic header (0xDEADBEEF) for corruption detection.
+
+I also implemented:
+✦ A Raft leader election engine — if Gamma dies, nodes vote for a new aggregator
+✦ Exponential backoff reconnection with auto-healing connections
+✦ lz4 payload compression negotiated per-packet
+✦ A NoisyChannel middleware that injects packet loss, latency, and bit corruption to stress-test agent resilience
+✦ A live Rich terminal dashboard showing raw packet headers alongside semantic payloads in real time
+
+This project sits at the intersection of low-level network programming and fast-inference AI. Groq's sub-second LLM responses are what make the socket latency actually matter.
+
+Most AI developers wrap everything in one Python script. This forces you to build the nervous system from scratch.
+
+#AI #DistributedSystems #Python #NetworkProgramming #LLM #Groq #SoftwareEngineering #MachineLearning
